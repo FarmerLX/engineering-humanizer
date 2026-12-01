@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文工程写作"
+  short_description: "用于中文技术方案、工程设计、项目汇报与 README 的自然表达和事实保留"
+  default_prompt: "请使用 $engineering-humanizer 处理这份工程文档，保留技术事实、术语和结构，直接交付结果。"
