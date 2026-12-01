@@ -1,6 +1,6 @@
 # engineering-humanizer
 
-面向中文技术方案、工程设计、项目汇报与 README 的写作 Skill。基于 [Humanizer-zh](https://github.com/op7418/Humanizer-zh) Fork，保留技术事实，在生成和改写阶段减少空话、术语漂移与模板句式。
+面向中文技术方案、工程设计、项目汇报与 README 的个人非商用写作 Skill。基于 [Humanizer-zh](https://github.com/op7418/Humanizer-zh) Fork，融合 lieflat-less-ai-tone 的检测引擎、四类语义判据和对比报告，同时保留工程事实、状态与文档结构。
 
 支持起草、直接润色、只读审阅；无需先生成检测报告再等待批准。已有句子准确通顺时可保持原样。工程术语按语境判断，消息回执不擅自改成执行结果，接口契约和闭环控制不因命中词表而删除。
 
@@ -40,14 +40,16 @@ Python 3.10+，仅使用标准库，不联网、不修改输入文件：
 
 ```bash
 python3 scripts/lint.py /path/to/README.md --json
+python3 scripts/detect.py /path/to/README.md --json --out /tmp/before.json
+python3 scripts/detect.py /path/to/README.md --candidates --out /tmp/semantic.json
 python3 scripts/check_preservation.py /tmp/before.md /path/to/README.md
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-检测输出是待复核候选，没有 AI 概率、总分或强制清零要求。保护检查通过也不能代替事实、条件、归因和状态的语义核对。详见 [检查方法](references/checks.md)。
+检测输出是待复核候选，没有 AI 概率、总分或强制清零要求。语义标签由当前会话模型按 [工程判据](references/semantic-engineering.md) 填写；`semantic.py` 校验并汇总，`report.py` 生成 Markdown 或 HTML 前后对比。保护检查通过也不能代替事实、条件、归因和状态的语义核对。详见 [检查方法](references/checks.md)。
 
 ## 来源与授权
 
-Humanizer-zh 的 MIT 许可证、提交历史、规则快照与原测试材料保留。[lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) 使用 CC BY-NC 4.0；本项目仅参考检测辅助编辑的方法，检测代码独立编写，没有复制其实现或研究阈值。详见 [来源说明](references/sources.md)。
+Humanizer-zh 的 MIT 许可证、提交历史、规则快照与原测试材料保留。引入的 [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) 材料及融合改编部分保留 CC BY-NC 4.0；此完整融合版用于个人非商用。根目录 MIT 许可证不覆盖全部内容，详见 [许可证说明](THIRD_PARTY_NOTICES.md) 与 [来源说明](references/sources.md)。
 
-本项目沿用 MIT。未通过用户真实工程文档的同题跨模型对照评测，不承诺通过任何 AI 检测器。
+上游研究不等于本项目已完成效果复测；未通过用户真实工程文档的同题跨模型对照评测，不承诺通过任何 AI 检测器。

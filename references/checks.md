@@ -1,5 +1,34 @@
 # 检查方法
 
+## 深入检测与语义复核
+
+工程融合入口调用固定版本的 lieflat 引擎，并先用现有 Markdown 范围模块排除标题、代码、表格、步骤、链接目标等受保护内容；工程词表检查同步输出。只读检查使用标准库，不联网。
+
+```bash
+python3 scripts/detect.py 原文.md --json --out /tmp/before.json
+python3 scripts/detect.py 原文.md --candidates --out /tmp/semantic.json
+```
+
+`detect.py` 输出保留上游 `hits/density/structure` 字段，另含工程候选、准确的可检查汉字数、短样本提示、分级的工程处理说明、输入 SHA-256 和来源版本。原始代码/元数据不参与指标；分母变化后与上游研究值不直接可比，小标题密度标为不适用。500 字以下仍能定位候选，但标记短样本，不作分布性推断。
+
+候选由模型按 [工程语义判据](semantic-engineering.md) 填写标签，不改定位字段或输入摘要，再运行：
+
+```bash
+python3 scripts/semantic.py /tmp/semantic.json
+```
+
+汇总区分未判读、无法判断和有效判断；抽样截断按上游 `meta.truncated` 标明。跨文件、结构边界、不相邻抽样接口和未判定项不能连起来凑衔接长度。`3组及以上` 按至少3组记录，均值是下界；覆盖率以实际已判候选为准。短段没有抽取候选时直接通读原文核对，不能宣称完整检测。
+
+改写后复测，再按需生成对比报告：
+
+```bash
+python3 scripts/detect.py 改后.md --json --out /tmp/after.json
+python3 scripts/report.py 原文.md 改后.md /tmp/before.json /tmp/after.json \
+  --semantic /tmp/semantic.json --out 对比报告.md
+```
+
+输出 HTML 时增加 `--format html`。报告复用 lieflat 原有文本对比渲染，工程指标中性呈现，不把上下箭头解释成改善/恶化。检测 JSON 与单文件内容摘要必须对应；语义 JSON 对应改前稿。所有 `--out` 都拒绝覆盖本次输入，报告不会写回文稿。临时路径仅为示例，实际使用选择独立任务目录。
+
 ## 只读扫描
 
 ```bash
